@@ -26,8 +26,8 @@ services:
     container_name: caddy
     restart: unless-stopped
     ports:
-      - "80:80"
-      - "443:443"
+      - "8880:80"
+      - "9443:443"
     volumes:
       # Caddyfile vive en el repo (./caddy/) — no se ignora por .gitignore,
       # así un clon fresco tiene el archivo disponible para el bind mount.
@@ -49,11 +49,14 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
       - AUTO_UPDATE=true
     volumes:
       - ${CONFIG_DIR:-./config}/jackett:/config
       - ${DATA_DIR:-./data}/downloads:/downloads
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -67,6 +70,51 @@ services:
       - "8191:8191"
     environment:
       - LOG_LEVEL=info
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
+    networks:
+      - proxy
+
+  # === Tor SOCKS5 proxy (bordea bloqueos de IP a servicios como radarr.servarr.com) ===
+  # Solo lo usan Sonarr/Radarr como proxy HTTP configurado internamente,
+  # no reemplaza una VPN — es más lento e inestable, pero gratis y self-hosted.
+  # Requiere ./tor/torrc con tus propios bridges (copiá ./tor/torrc.example,
+  # conseguí bridges en https://bridges.torproject.org/bridges?transport=obfs4).
+  tor:
+    build: ./tor
+    container_name: tor
+    restart: unless-stopped
+    networks:
+      - proxy
+
+  # === P2P (eD2k) ===
+  # Web UI: http://<host>:4711. eD2k TCP is routed through the Tor SOCKS proxy
+  # (tor:9050) — Kad is disabled since Tor's SOCKS proxy can't carry the UDP
+  # traffic Kad needs. This is traffic redirection, not a real anonymity
+  # guarantee; see the compose header notes on the tor service for context.
+  amule:
+    image: ngosang/amule
+    container_name: amule
+    restart: unless-stopped
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=Europe/Madrid
+      - GUI_PWD=${AMULE_GUI_PWD}
+      - WEBUI_PWD=${AMULE_WEBUI_PWD}
+    ports:
+      - "4711:4711"
+      - "4662:4662"
+      - "4665:4665/udp"
+      - "4672:4672/udp"
+    volumes:
+      - ${CONFIG_DIR:-./config}/amule/.aMule:/home/amule/.aMule
+      - ${DATA_DIR:-./data}/downloads/amule/temp:/downloads/temp
+      # Incoming (completed) downloads land straight in the Jellyfin movies
+      # library, by explicit choice — no Radarr-style renaming/organizing
+      # happens on the way in, unlike the qBittorrent+*arr pipeline.
+      - ${DATA_DIR:-./data}/media/movies:/downloads/incoming
     networks:
       - proxy
 
@@ -78,12 +126,15 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
     volumes:
       - ${CONFIG_DIR:-./config}/sonarr:/config
       # TRaSH layout: Sonarr ve /data entero para que los hardlinks funcionen
       # y los moves desde /data/torrents a /data/media sean atómicos.
       - ${DATA_DIR:-./data}:/data
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -95,10 +146,13 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
     volumes:
       - ${CONFIG_DIR:-./config}/radarr:/config
       - ${DATA_DIR:-./data}:/data
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -110,7 +164,7 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
     volumes:
       - ${CONFIG_DIR:-./config}/bazarr:/config
       # Bazarr solo necesita ver la biblioteca final.
@@ -118,6 +172,9 @@ services:
     depends_on:
       - radarr
       - sonarr
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -131,16 +188,21 @@ services:
     restart: unless-stopped
     ports:
       - "8080:8080"
+      - "6881:6881/tcp"
+      - "6881:6881/udp"
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
       - WEBUI_PORT=8080
     volumes:
       - ${CONFIG_DIR:-./config}/qbittorrent:/config
       # qBittorrent solo escribe en /data/torrents. Los *arr mueven los archivos
       # terminados a /data/media vía hardlink + delete del original.
       - ${DATA_DIR:-./data}/torrents:/data/torrents
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -152,12 +214,15 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
       - JELLYFIN_PublishedServerUrl=http://localhost:8096
     volumes:
       - ${CONFIG_DIR:-./config}/jellyfin:/config
       # Jellyfin solo escanea la biblioteca final.
       - ${DATA_DIR:-./data}/media:/data/media
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -168,10 +233,13 @@ services:
     container_name: jellyseerr
     restart: unless-stopped
     environment:
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
       - LOG_LEVEL=info
     volumes:
       - ${CONFIG_DIR:-./config}/jellyseerr:/app/config
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
@@ -185,10 +253,13 @@ services:
     environment:
       - PUID=1000
       - PGID=1000
-      - TZ=America/Argentina/Mendoza
+      - TZ=Europe/Madrid
       - APPLICATION_ROOT=/wizarr
     volumes:
       - ${CONFIG_DIR:-./config}/wizarr:/config
+    dns:
+      - 8.8.8.8
+      - 8.8.4.4
     networks:
       - proxy
 
