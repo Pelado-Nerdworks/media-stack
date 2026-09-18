@@ -4,4 +4,6 @@ data/
 *.log
 .DS_Store
 .env
+CREDENTIALS.md
+tor/torrc
 *.swp

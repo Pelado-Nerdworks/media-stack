@@ -1,0 +1,13 @@
+SocksPort 0.0.0.0:9050
+RunAsDaemon 0
+Log notice stdout
+DataDirectory /var/lib/tor
+
+UseBridges 1
+ClientTransportPlugin obfs4 exec /usr/bin/obfs4proxy
+
+# Conseguí tus propios bridges obfs4 en https://bridges.torproject.org/bridges?transport=obfs4
+# (hay que resolver un captcha) y copiá este archivo a torrc con tus lineas reales.
+# NUNCA commitear bridges reales: publicarlos ayuda a que los censores los bloqueen.
+Bridge obfs4 <IP>:<PUERTO> <FINGERPRINT> cert=<CERT> iat-mode=0
+Bridge obfs4 <IP>:<PUERTO> <FINGERPRINT> cert=<CERT> iat-mode=0
