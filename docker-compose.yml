@@ -22,7 +22,7 @@ name: media-stack
 services:
   # === Reverse proxy (Caddy con Caddyfile estático) ===
   caddy:
-    image: caddy:2.10-alpine
+    image: caddy:2.11-alpine
     container_name: caddy
     restart: unless-stopped
     ports:
