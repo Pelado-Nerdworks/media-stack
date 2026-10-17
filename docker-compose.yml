@@ -89,10 +89,11 @@ services:
       - proxy
 
   # === P2P (eD2k) ===
-  # Web UI: http://<host>:4711. eD2k TCP is routed through the Tor SOCKS proxy
-  # (tor:9050) — Kad is disabled since Tor's SOCKS proxy can't carry the UDP
-  # traffic Kad needs. This is traffic redirection, not a real anonymity
-  # guarantee; see the compose header notes on the tor service for context.
+  # Web UI: http://<host>:4711. Connects to eD2k servers directly (no proxy):
+  # routing eD2k through the Tor SOCKS proxy made every server drop the login
+  # ("appears to be full"), so the proxy is disabled in amule.conf
+  # (ProxyEnableProxy=0). Traffic exposes the host's real IP. Kad is disabled.
+  # For a High ID, forward TCP 4662 and UDP 4672 on the router to this host.
   amule:
     image: ngosang/amule
     container_name: amule
