@@ -41,6 +41,8 @@ services:
   # Jackett se expone DIRECTO en :9117 del host. Lo usan Sonarr/Radarr
   # via http://jackett:9117 adentro de la red Docker (no requiere subpath).
   jackett:
+    mem_limit: 384m
+    memswap_limit: 576m
     image: lscr.io/linuxserver/jackett:latest
     container_name: jackett
     restart: unless-stopped
@@ -60,6 +62,8 @@ services:
   # === FlareSolverr (resuelve challenges de Cloudflare para indexers) ===
   # Se expone directo en :8191 del host, sin pasar por Caddy.
   flaresolverr:
+    mem_limit: 768m
+    memswap_limit: 1152m
     image: ghcr.io/flaresolverr/flaresolverr:latest
     container_name: flaresolverr
     restart: unless-stopped
@@ -72,6 +76,8 @@ services:
 
   # === TV shows ===
   sonarr:
+    mem_limit: 512m
+    memswap_limit: 768m
     image: lscr.io/linuxserver/sonarr:latest
     container_name: sonarr
     restart: unless-stopped
@@ -89,6 +95,8 @@ services:
 
   # === Movies ===
   radarr:
+    mem_limit: 512m
+    memswap_limit: 768m
     image: lscr.io/linuxserver/radarr:latest
     container_name: radarr
     restart: unless-stopped
@@ -104,6 +112,8 @@ services:
 
   # === Subtitles ===
   bazarr:
+    mem_limit: 384m
+    memswap_limit: 576m
     image: lscr.io/linuxserver/bazarr:latest
     container_name: bazarr
     restart: unless-stopped
@@ -146,6 +156,8 @@ services:
 
   # === Media server ===
   jellyfin:
+    mem_limit: 1536m
+    memswap_limit: 2304m
     image: lscr.io/linuxserver/jellyfin:latest
     container_name: jellyfin
     restart: unless-stopped
@@ -163,6 +175,8 @@ services:
 
   # === Request management ===
   jellyseerr:
+    mem_limit: 512m
+    memswap_limit: 768m
     image: ghcr.io/seerr-team/seerr:latest
     init: true
     container_name: jellyseerr
@@ -179,6 +193,8 @@ services:
   # Imagen custom de pablokbs con APPLICATION_ROOT funcionando
   # (commits sobre wizarr upstream en junio 2026).
   wizarr:
+    mem_limit: 384m
+    memswap_limit: 576m
     image: docker.io/pablokbs/wizarr
     container_name: wizarr
     restart: unless-stopped
