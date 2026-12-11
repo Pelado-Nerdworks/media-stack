@@ -138,8 +138,8 @@ Una vez que el stack está arriba y accesible:
 
 > 📘 Para el setup detallado de indexers (cómo agregar trackers en Jackett, configurar FlareSolverr por indexer, conectar los feeds Torznab en Sonarr/Radarr, categorías y troubleshooting), ver [`docs/INDEXERS.md`](docs/INDEXERS.md).
 4. **Sonarr / Radarr** — `Settings → Media Management → Root Folders` y agregá:
-   - Sonarr: `/data/series`
-   - Radarr: `/data/movies`
+   - Sonarr: `/data/media/series`
+   - Radarr: `/data/media/movies`
 5. **Sonarr / Radarr** — `Settings → Download Clients → Add → qBittorrent`. Hostname: `qbittorrent` (resolución por la red Docker interna), puerto `8080`. Los *arr no necesitan tocar el puerto publicado en el host, solo el nombre del service.
 6. **qBittorrent** (en `:8080`) — iniciá sesión con la contraseña temporal que imprime el container en los logs:
    ```bash

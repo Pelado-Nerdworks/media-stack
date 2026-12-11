@@ -48,8 +48,8 @@ El layout de TRaSH arregla todo esto montando `/data` entero en los *arr. Ven el
 
 Después de levantar el stack, configurá los Root Folders de cada app para que matcheen:
 
-- **Sonarr**: Settings → Media Management → Root Folders → add `/data/series`
-- **Radarr**: Settings → Media Management → Root Folders → add `/data/movies`
+- **Sonarr**: Settings → Media Management → Root Folders → add `/data/media/series`
+- **Radarr**: Settings → Media Management → Root Folders → add `/data/media/movies`
 - **qBittorrent**: Tools → Options → Downloads → Default Save Path → `/data/torrents`
 - **Jellyfin**: Dashboard → Libraries → Movies `/data/media/movies`, Series `/data/media/series`, Music `/data/media/music`
 - **Bazarr**: Settings → Sonarr/Radarr → Folder mappings con los mismos paths
@@ -88,7 +88,7 @@ bash scripts/configure-base-urls.sh
 docker compose restart
 ```
 
-Después actualizá los Root Folders adentro de Sonarr/Radarr a `/data/series` y `/data/movies` respectivamente. Jellyfin y Bazarr no necesitan cambios (su target de mount `/data/media` no cambió).
+Después actualizá los Root Folders adentro de Sonarr/Radarr a `/data/media/series` y `/data/media/movies` respectivamente. Jellyfin y Bazarr no necesitan cambios (su target de mount `/data/media` no cambió).
 
 ## Fuente
 
