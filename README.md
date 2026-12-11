@@ -116,9 +116,24 @@ docker compose up -d
 
 `./config/` y `./data/` están en `.gitignore`, así no se filtran datos personales al repo.
 
+### aMule (opcional pero incluido por defecto)
+
+`AMULE_GUI_PWD` y `AMULE_WEBUI_PWD` son obligatorias en `.env` y no tienen valor por defecto: el WebUI queda publicado en el puerto `4711` del host, así que elegí claves propias y largas antes de `docker compose up`.
+
+### Tor con bridges obfs4 (opcional)
+
+El servicio `tor` está en el profile `tor` y no arranca con un `docker compose up -d` normal. Para usarlo:
+
+```bash
+cp tor/torrc.example tor/torrc      # editá tor/torrc con tus bridges obfs4
+docker compose --profile tor up -d --build tor
+```
+
+Conseguí bridges en <https://bridges.torproject.org/bridges?transport=obfs4>. `tor/torrc` está en `.gitignore`: nunca commitees bridges reales.
+
 ### Zona horaria
 
-Todas las apps están configuradas con `America/Argentina/Mendoza`. Para cambiarla, editá las entradas `TZ=` de cada servicio en `docker-compose.yml`.
+Todas las apps usan por defecto `America/Argentina/Mendoza`. Para cambiarla, definí `STACK_TZ` en tu `.env` (por ejemplo `STACK_TZ=Europe/Madrid`); se aplica a todos los servicios.
 
 ### Usuario / permisos
 

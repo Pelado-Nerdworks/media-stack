@@ -26,14 +26,14 @@ docker compose logs -f <service>
   - Jellyseerr (Seerr image) uses `handle_path` (prefix **stripped**) plus a catch-all matcher for root-level asset paths (`/api/*`, `/_next/*`, ...). Adding new root-level routes may collide with that matcher.
 - **No-subpath services** are published directly on host ports, bypassing Caddy: qBittorrent `:8080`, Jackett `:9117`, FlareSolverr `:8191`, aMule WebUI `:4711`. Don't try to proxy them under a subpath (documented as unstable).
 - **Data layout follows TRaSH Guides** (see `docs/DATA_LAYOUT.md`): Sonarr/Radarr mount all of `${DATA_DIR}` as `/data` so hardlinks/atomic moves work; qBittorrent only mounts `/data/torrents`; Jellyfin/Bazarr only mount `/data/media`. Changing a mount so these no longer share one filesystem root breaks hardlinks.
-- **Tor service** (`tor/Dockerfile`, built locally) is a SOCKS5 proxy on `tor:9050` (internal only) used by Sonarr/Radarr (configured in their UI). It needs `tor/torrc` (gitignored, copied from `tor/torrc.example` with real obfs4 bridges). The Dockerfile `COPY torrc` fails without it. Never commit real bridges.
+- **Tor service** (`tor/Dockerfile`, built locally) is a SOCKS5 proxy on `tor:9050` (internal only) used by Sonarr/Radarr (configured in their UI). It needs `tor/torrc` (gitignored, copied from `tor/torrc.example` with real obfs4 bridges); the Dockerfile `COPY torrc` fails without it, so the service sits in the `tor` compose profile and only starts with `docker compose --profile tor up -d --build tor`. Never commit real bridges.
 - **aMule** is a deliberate exception to the pipeline: completed downloads land directly in `media/movies` (no *arr renaming). It connects to eD2k servers directly, **not** through Tor: with the proxy on, every server dropped the login ("appears to be full"). The setting lives in the host-side `amule.conf` (`ProxyEnableProxy=0`), which aMule rewrites on shutdown, so stop the container before editing it. Kad is disabled; High ID needs TCP 4662 / UDP 4672 forwarded on the router.
 
 ## Config/secrets conventions
 
-- `config/` and `data/` (host paths via `CONFIG_DIR`/`DATA_DIR`, default `./config`, `./data`) and `.env`, `CREDENTIALS.md`, `tor/torrc` are gitignored. `.env` holds `AMULE_GUI_PWD` / `AMULE_WEBUI_PWD`.
+- `config/` and `data/` (host paths via `CONFIG_DIR`/`DATA_DIR`, default `./config`, `./data`) and `.env`, `CREDENTIALS.md`, `tor/torrc` are gitignored. `.env` holds `AMULE_GUI_PWD` / `AMULE_WEBUI_PWD` (required, no default) and optionally `STACK_TZ`.
 - `caddy/Caddyfile` must stay tracked: it's bind-mounted, and a missing file makes Docker create a directory in its place (404s everywhere).
-- PUID/PGID are hardcoded `1000` and TZ is hardcoded per service in compose (README says `America/Argentina/Mendoza`, compose actually uses `Europe/Madrid`; compose is the source of truth).
+- PUID/PGID are hardcoded `1000`; TZ for every service comes from `STACK_TZ` in `.env` (default `America/Argentina/Mendoza`).
 
 ## Known inconsistencies
 
