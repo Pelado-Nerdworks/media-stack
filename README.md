@@ -28,7 +28,7 @@ La estructura interna de carpetas sigue la convención de [TRaSH Guides](https:/
 
 - Servidor Linux (o VM) con **Docker 24+** y **Docker Compose v2**
 - ~20 GB libres en disco para configs y descargas (más si vas a tener una biblioteca grande)
-- Puertos **80**, **443**, **8080**, **9117** y **8191** abiertos
+- Puertos **8880**, **9443**, **8080**, **9117** y **8191** abiertos
 - Un dominio público (recomendado para HTTPS) o entradas de DNS local — el stack funciona con `http://localhost` también, pero el HTTPS automático necesita un dominio real
 
 ## Inicio rápido
@@ -80,12 +80,12 @@ La estructura interna de carpetas sigue la convención de [TRaSH Guides](https:/
 
    | App | URL |
    | --- | --- |
-   | Jellyfin | `http://tu-servidor/jellyfin` |
-   | Sonarr | `http://tu-servidor/sonarr` |
-   | Radarr | `http://tu-servidor/radarr` |
-   | Bazarr | `http://tu-servidor/bazarr` |
-   | Jellyseerr | `http://tu-servidor/jellyseerr` |
-   | Wizarr | `http://tu-servidor/wizarr` |
+   | Jellyfin | `http://tu-servidor:8880/jellyfin` |
+   | Sonarr | `http://tu-servidor:8880/sonarr` |
+   | Radarr | `http://tu-servidor:8880/radarr` |
+   | Bazarr | `http://tu-servidor:8880/bazarr` |
+   | Jellyseerr | `http://tu-servidor:8880/jellyseerr` |
+   | Wizarr | `http://tu-servidor:8880/wizarr` |
    | **qBittorrent** | **`http://tu-servidor:8080`** |
    | **Jackett** | **`http://tu-servidor:9117`** |
    | **FlareSolverr** | **`http://tu-servidor:8191`** |
@@ -116,9 +116,24 @@ docker compose up -d
 
 `./config/` y `./data/` están en `.gitignore`, así no se filtran datos personales al repo.
 
+### aMule (opcional pero incluido por defecto)
+
+`AMULE_GUI_PWD` y `AMULE_WEBUI_PWD` son obligatorias en `.env` y no tienen valor por defecto: el WebUI queda publicado en el puerto `4711` del host, así que elegí claves propias y largas antes de `docker compose up`.
+
+### Tor con bridges obfs4 (opcional)
+
+El servicio `tor` está en el profile `tor` y no arranca con un `docker compose up -d` normal. Para usarlo:
+
+```bash
+cp tor/torrc.example tor/torrc      # editá tor/torrc con tus bridges obfs4
+docker compose --profile tor up -d --build tor
+```
+
+Conseguí bridges en <https://bridges.torproject.org/bridges?transport=obfs4>. `tor/torrc` está en `.gitignore`: nunca commitees bridges reales.
+
 ### Zona horaria
 
-Todas las apps están configuradas con `America/Argentina/Mendoza`. Para cambiarla, editá las entradas `TZ=` de cada servicio en `docker-compose.yml`.
+Todas las apps usan por defecto `America/Argentina/Mendoza`. Para cambiarla, definí `STACK_TZ` en tu `.env` (por ejemplo `STACK_TZ=Europe/Madrid`); se aplica a todos los servicios.
 
 ### Usuario / permisos
 
@@ -184,7 +199,7 @@ docker compose down -v
 - **Caddy devuelve 502 / no llega a las apps.** Verificá que Caddy esté arriba (`docker compose ps caddy`) y que los demás containers estén en la red `proxy` (lo están por default).
 - **Caddy se queja de "Caddyfile is a directory" o todos los subpaths devuelven 404.** El bind mount no encontró el archivo en el host y Docker creó un directorio vacío adentro del contenedor. Asegurate de haber clonado el repo con `caddy/Caddyfile` presente (no debe estar ignorado por `.gitignore`). Si no existe, copialo manualmente a `./caddy/Caddyfile` y reintenta `docker compose up -d --force-recreate caddy`.
 - **Errores de "Permission denied" escribiendo a `/data/torrents` o `/data/media`.** Los valores `PUID`/`PGID` en `docker-compose.yml` no coinciden con tu usuario del host. Actualizalos y reiniciá.
-- **"Address already in use" en los puertos 80/443/8080/9117/8191.** Hay otro servicio ocupando esos puertos. Frenalo o cambialos en `docker-compose.yml`.
+- **"Address already in use" en los puertos 8880/9443/8080/9117/8191.** Hay otro servicio ocupando esos puertos. Frenalo o cambialos en `docker-compose.yml`.
 - **Los *arr no encuentran las descargas / Jellyfin no muestra archivos nuevos.** Mirá [docs/DATA_LAYOUT.md](docs/DATA_LAYOUT.md): cada *arr necesita el Root Folder correcto y qBittorrent tiene que tener como Default Save Path `/data/torrents`.
 - **Un indexer con CloudflareChallenge falla constantemente.** FlareSolverr no quedó configurado como proxy en Sonarr/Radarr. Revisá el paso 3 de [Configuración inicial](#configuración-inicial).
 
